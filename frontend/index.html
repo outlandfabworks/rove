@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Rove</title>
+  <link rel="stylesheet" href="css/main.css">
+</head>
+<body>
+  <header>
+    <div id="wordmark">ROVE</div>
+    <div id="clock"></div>
+  </header>
+
+  <main id="app-grid"></main>
+
+  <footer>
+    <div id="screen-bar"></div>
+    <button id="install-btn" title="Install app from URL">+ Install</button>
+  </footer>
+
+  <div id="install-modal" class="modal hidden">
+    <div class="modal-box">
+      <h2>Install App</h2>
+      <p>Paste the URL to an app manifest (.json)</p>
+      <input id="install-url" type="url" placeholder="https://example.com/myapp.json">
+      <div class="modal-actions">
+        <button id="install-cancel" class="btn">Cancel</button>
+        <button id="install-confirm" class="btn primary">Install</button>
+      </div>
+    </div>
+  </div>
+
+  <script type="module" src="js/main.js"></script>
+</body>
+</html>

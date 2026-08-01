@@ -1,0 +1,11 @@
+{
+  "id": "overdash",
+  "name": "Overdash",
+  "description": "Automotive gauge dashboard",
+  "icon": "🚗",
+  "version": "1.0.0",
+  "type": "web",
+  "url": "http://localhost:8080",
+  "color": "#00e676",
+  "screens": [0, 1]
+}

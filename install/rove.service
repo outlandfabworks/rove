@@ -1,0 +1,16 @@
+[Unit]
+Description=Rove — Pi car computer hub
+After=network.target graphical.target
+
+[Service]
+Type=simple
+User=%i
+Environment=DISPLAY=:0
+Environment=XAUTHORITY=/home/%i/.Xauthority
+WorkingDirectory=/home/%i/rove
+ExecStart=/home/%i/rove/venv/bin/python rove.py
+Restart=on-failure
+RestartSec=5
+
+[Install]
+WantedBy=graphical.target
