@@ -6,6 +6,6 @@
   "version": "1.0.0",
   "type": "web",
   "url": "http://localhost:8080",
-  "color": "#00e676",
+  "color": "#1565C0",
   "screens": [0, 1]
 }
