@@ -1,8 +1,12 @@
 {
   "screens": [
-    { "index": 0, "app": null },
-    { "index": 1, "app": null }
-  ],
-  "theme": "dark",
-  "hub_screen": 0
+    {
+      "index": 0,
+      "app": "overdash"
+    },
+    {
+      "index": 1,
+      "app": null
+    }
+  ]
 }

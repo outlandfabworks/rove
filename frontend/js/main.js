@@ -1,10 +1,9 @@
 const API = 'http://127.0.0.1:3000';
 
-// Fallback colors for apps with no color defined
 const TILE_COLORS = [
-  '#1565C0', '#E65100', '#2E7D32', '#6A1B9A',
-  '#00695C', '#C62828', '#0277BD', '#4E342E',
-  '#AD1457', '#F57F17', '#283593', '#00838F',
+  '#1A4E8C', '#8B3A0F', '#1E4D1E', '#6E1515',
+  '#4A1570', '#4A2510', '#0D5C5C', '#5C4A00',
+  '#1A2540', '#2A2A2A', '#7A1545', '#2D4A00',
 ];
 
 let _apps    = [];
@@ -17,9 +16,11 @@ async function init() {
   clock();
   setInterval(clock, 10000);
   setInterval(refresh, 3000);
+  setInterval(refreshStatus, 15000);
 
   await loadSettings();
   await refresh();
+  await refreshStatus();
   wireInstall();
 }
 
@@ -39,9 +40,8 @@ async function refresh() {
     _apps    = apps;
     _running = new Set(running);
     renderGrid();
-    renderScreenDots();
   } catch {
-    // server may not be ready yet — silent retry
+    // server not ready yet — silent retry
   }
 }
 
@@ -60,6 +60,22 @@ async function saveSettings() {
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({ screens: _screens }),
   }).catch(() => {});
+}
+
+async function refreshStatus() {
+  try {
+    const s = await fetch(`${API}/api/status`).then(r => r.json());
+    setStatus('st-wifi', s.wifi);
+    setStatus('st-bt',   s.bt);
+    setStatus('st-gps',  s.gps ?? false);
+    setStatus('st-net',  s.internet);
+  } catch {
+    // backend may not support status yet
+  }
+}
+
+function setStatus(id, on) {
+  document.getElementById(id)?.classList.toggle('on', !!on);
 }
 
 // ── Render ────────────────────────────────────────────────────────────────────
@@ -94,9 +110,18 @@ function makeTile(app, colorIndex) {
   const grad = document.createElement('div');
   grad.className = 'tile-grad';
 
-  const icon = document.createElement('div');
-  icon.className = 'tile-icon';
-  icon.textContent = app.icon ?? '📦';
+  const iconWrap = document.createElement('div');
+  iconWrap.className = 'tile-icon';
+  const iconSrc = app.icon ?? '';
+  if (iconSrc.startsWith('/') || iconSrc.startsWith('http')) {
+    const img = document.createElement('img');
+    img.src = iconSrc;
+    img.alt = app.name;
+    img.className = 'tile-icon-img';
+    iconWrap.appendChild(img);
+  } else {
+    iconWrap.textContent = iconSrc || '📦';
+  }
 
   const name = document.createElement('div');
   name.className = 'tile-name';
@@ -115,22 +140,8 @@ function makeTile(app, colorIndex) {
   dot.className = 'tile-dot';
 
   tile.addEventListener('click', () => launchApp(app));
-  tile.append(gloss, grad, icon, name, stopBtn, dot);
+  tile.append(gloss, grad, iconWrap, name, stopBtn, dot);
   return tile;
-}
-
-function renderScreenDots() {
-  const bar = document.getElementById('screen-dots');
-  if (!bar) return;
-  bar.innerHTML = '';
-  (_screens.length ? _screens : [{ index: 0, app: null }]).forEach(s => {
-    const dot = document.createElement('div');
-    dot.className = 'screen-dot' + (s.app ? ' active' : '');
-    dot.title = s.app
-      ? `Screen ${s.index + 1}: ${_apps.find(a => a.id === s.app)?.name ?? s.app}`
-      : `Screen ${s.index + 1}: empty`;
-    bar.appendChild(dot);
-  });
 }
 
 // ── Actions ───────────────────────────────────────────────────────────────────
@@ -153,7 +164,6 @@ async function launchApp(app, screen = 0) {
     const s = _screens.find(s => s.index === screen);
     if (s) { s.app = app.id; await saveSettings(); }
     renderGrid();
-    renderScreenDots();
     toast(`${app.name} launched`, true);
   } catch {
     toast(`Failed to launch ${app.name}`, false);
@@ -167,7 +177,6 @@ async function killApp(app) {
     const s = _screens.find(s => s.app === app.id);
     if (s) { s.app = null; await saveSettings(); }
     renderGrid();
-    renderScreenDots();
     toast(`${app.name} stopped`, true);
   } catch {
     toast(`Failed to stop ${app.name}`, false);

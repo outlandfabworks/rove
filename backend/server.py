@@ -15,6 +15,7 @@ Routes
 import asyncio
 import json
 import logging
+import socket
 from pathlib import Path
 
 from aiohttp import web, ClientSession
@@ -43,6 +44,7 @@ def create_app(project_root: Path, process_mgr: ProcessManager) -> web.Applicati
     app.router.add_get ("/api/settings",        lambda r: _get_settings(r))
     app.router.add_put ("/api/settings",        lambda r: _put_settings(r))
     app.router.add_post("/api/apps/install",    lambda r: _post_install(r))
+    app.router.add_get ("/api/status",          lambda r: _get_status(r))
 
     app.router.add_get ("/", lambda r: web.FileResponse(frontend / "index.html"))
     app.router.add_static("/", frontend, show_index=False)
@@ -115,6 +117,39 @@ async def _put_settings(request: web.Request) -> web.Response:
     path = request.app["configs_dir"] / "settings.json"
     path.write_text(json.dumps(data, indent=2))
     return web.json_response({"status": "ok"})
+
+
+async def _get_status(request: web.Request) -> web.Response:
+    return web.json_response({
+        "wifi":     _check_wifi(),
+        "bt":       _check_bt(),
+        "internet": _check_internet(),
+    })
+
+
+def _check_wifi() -> bool:
+    try:
+        for iface in Path("/sys/class/net").iterdir():
+            if iface.name.startswith(("wlan", "wlp", "wlx")):
+                return (iface / "operstate").read_text().strip() == "up"
+    except Exception:
+        pass
+    return False
+
+
+def _check_bt() -> bool:
+    try:
+        return any(Path("/sys/class/bluetooth").iterdir())
+    except Exception:
+        return False
+
+
+def _check_internet() -> bool:
+    try:
+        with socket.create_connection(("8.8.8.8", 53), timeout=1):
+            return True
+    except Exception:
+        return False
 
 
 async def _post_install(request: web.Request) -> web.Response:

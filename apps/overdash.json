@@ -2,7 +2,7 @@
   "id": "overdash",
   "name": "Overdash",
   "description": "Automotive gauge dashboard",
-  "icon": "🚗",
+  "icon": "/icons/overdash.png",
   "version": "1.0.0",
   "type": "web",
   "url": "http://localhost:8080",
